@@ -812,9 +812,11 @@ class TestSatellites:
         assert any(isinstance(w, QLabel) and "offline" in w.text() for w in listed)
         assert not _event_cards(window)
 
-    def test_tonight_from_the_orbits_on_disk(self, window, qapp, orbits):
+    def test_tonight_from_the_orbits_on_disk(self, window, qapp, orbits, monkeypatch):
         import satellites
         from tests.test_satellites import ELEMENTS
+        # their age on the evening of the test: counted from today, they are soon too old to be used
+        monkeypatch.setattr(satellites, "epoch_age_days", lambda elements, now=None: 7.0)
         satellites.save(ELEMENTS)
         window._set_datetime(datetime(2026, 11, 14, 20, 0))
         window.calculate()

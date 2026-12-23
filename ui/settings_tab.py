@@ -285,6 +285,9 @@ class SettingsSpace:
                 row.addWidget(btn)
             row.addStretch()
             box.addLayout(row)
+        box.addSpacing(12)                      # around the logo, a space as high as its æ
+        box.addWidget(AstraeosLogo(), alignment=Qt.AlignmentFlag.AlignLeft)
+        box.addSpacing(8)
 
         lay.addStretch()
         # nine tabs: the settings show as an icon, named in its tooltip and for screen readers

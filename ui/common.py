@@ -35,7 +35,7 @@ from qt.QtWidgets import (
     QDateEdit, QDateTimeEdit, QDialog, QDialogButtonBox, QFileDialog, QFrame, QGridLayout, QProgressDialog,
     QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLayout, QLineEdit, QMainWindow, QMenu,
     QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSlider, QSplitter, QToolTip,
-    QStatusBar, QTabBar, QTabWidget, QTableWidget, QTableWidgetItem, QToolButton,
+    QStatusBar, QStyle, QTabBar, QTabWidget, QTableWidget, QTableWidgetItem, QToolButton,
     QVBoxLayout, QWidget,
 )
 
@@ -1127,6 +1127,38 @@ class ThemeSelector(QFrame):
             lay.addWidget(btn, stretch=1)
             self.buttons[key] = btn
             btn.clicked.connect(lambda _checked, k=key: on_change(k))
+
+
+class AstraeosLogo(QWidget):
+    """
+    The Astræos logo, in the theme's ink and gold: it draws itself the first time it is seen, then stays as it is.
+    With the system's animations turned off, it is complete at once.
+    """
+    seen = False            # once for the whole run: a change of theme or language builds the interface again
+
+    def __init__(self, height=30):
+        super().__init__()
+        box = icons.ASTRAEOS_BOX
+        self.setFixedSize(round(height * box.width() / box.height()), height)
+        self.setAccessibleName("Astræos")
+        self._start = None
+        self._timer = QTimer(self)
+        self._timer.setInterval(16)
+        self._timer.timeout.connect(self.update)
+
+    def paintEvent(self, _event):               # called only when a part of the logo is on the screen
+        if not AstraeosLogo.seen:
+            AstraeosLogo.seen = True
+            if self.style().styleHint(QStyle.StyleHint.SH_Widget_Animation_Duration, None, self) > 0:
+                self._start = time.monotonic()
+                self._timer.start()
+        elapsed = icons.ASTRAEOS_SECONDS if self._start is None else time.monotonic() - self._start
+        if elapsed >= icons.ASTRAEOS_SECONDS:
+            self._timer.stop()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        icons.draw_astraeos(p, QRectF(self.rect()), Config.ENCRE, Config.OR, elapsed)
+        p.end()
 
 
 # ── Application style ─────────────────────────────────────────────────────────

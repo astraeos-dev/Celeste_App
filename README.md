@@ -19,7 +19,9 @@
 [Releases](https://github.com/astraeos-dev/Celeste_App/releases/latest) page; Céleste then updates itself.
 An idea, a problem, a body to add? [Open a request](https://github.com/astraeos-dev/Celeste_App/issues/new/choose).
 
-**Active project** · one of the Astraeos projects: [website](https://astraeos-dev.github.io/Gaia/#/celeste) ·
+<a href="https://astraeos-dev.github.io/Gaia/"><img src="assets/astraeos-signature.svg" height="48" alt="Astræos"></a>
+
+**Active project** · one of the Astræos projects: [website](https://astraeos-dev.github.io/Gaia/#/celeste) ·
 [Ganymede](https://github.com/astraeos-dev/Ganymede) · [Céleste for Home Assistant](https://github.com/astraeos-dev/Celeste_HA) ·
 [Helios](https://github.com/astraeos-dev/Helios)
 
@@ -299,7 +301,7 @@ The interface and the charts follow the Astræos design system:
   symbols (☉ ☽ ♀ ♂ ♃ ♄ ⊕ ♈ ☌ ☍). The fonts are provided in `fonts/`, for the same rendering on every machine.
 - **Logo** — the C of Céleste, open like an orbit, and its dot: the letter in `encre`, the dot in `or`, drawn by
   `scripts/make_logo.py` (`assets/celeste-icone.svg`, `assets/celeste-symbole.svg`), like the logos of the other
-  Astraeos projects.
+  Astræos projects. The Astræos logo itself signs Settings › About, where it draws itself once.
 - **Components** — buttons (primary, secondary, quiet, danger), input fields with label, unit and error message, data
   cards, status badges, gauge, tabs and theme selector.
 - **Rules** — no emoji (Material Design Icons instead); a single gold area per screen, the Calculate button;

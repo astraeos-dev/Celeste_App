@@ -3,17 +3,19 @@ icons.py — Icons and brand marks of the Céleste interface
 =========================================================
 The Astræos design system uses no emoji in an interface: actions get line
 icons from Material Design Icons, drawn in encre-attenuee by default and in
-an accent color only when the icon carries the meaning. The Astræos symbol
-and the application icon come from the design system's SVG files in assets/.
+an accent color only when the icon carries the meaning. Céleste's symbol, the
+application icon and the Astræos logo come from the SVG files in assets/.
 
 Material Design Icons (Pictogrammers, package @mdi/js 7.4.47): the path data
 below is copied unchanged. Pictogrammers Free License, icons under the
 Apache License 2.0: see assets/LICENSE-MDI.txt.
 """
 
+import math
 import os
+import re
 
-from qt.QtCore import QByteArray, QRectF, Qt
+from qt.QtCore import QByteArray, QEasingCurve, QPointF, QRectF, Qt
 from qt.QtGui import QIcon, QPainter, QPixmap
 from qt.QtSvg import QSvgRenderer
 
@@ -156,6 +158,42 @@ def symbol_pixmap(height, encre, dot):
     renderer = QSvgRenderer(QByteArray(svg.encode("utf-8")))
     box = renderer.viewBoxF()
     return _render(svg, height * box.width() / box.height(), height)
+
+
+# The Astræos logo, the name whose æ joins a ə and an e (assets/astraeos-logo.svg): its drawing, without the file's
+# margins; the seconds it takes to draw itself; the length of the æ's stroke, two arcs of 310° and the bar they share
+ASTRAEOS_BOX = QRectF(1.45, 27.86, 272.05, 48.97)
+ASTRAEOS_SECONDS = 2.5
+_ASTRAEOS_STROKE = 2 * math.radians(310) * 14.42 + 57.69
+
+
+def _eased(seconds, start, duration, x1, y1, x2, y2):
+    """Progress, from 0 to 1, of a step of an animation, along a CSS cubic-bezier(x1, y1, x2, y2)."""
+    curve = QEasingCurve(QEasingCurve.Type.BezierSpline)
+    curve.addCubicBezierSegment(QPointF(x1, y1), QPointF(x2, y2), QPointF(1, 1))
+    return curve.valueForProgress(min(max((seconds - start) / duration, 0.0), 1.0))
+
+
+def draw_astraeos(painter, rect, encre, dot, seconds=ASTRAEOS_SECONDS):
+    """
+    Draws the Astræos logo in *rect*, ink in *encre* and dot in *dot*, as it is *seconds* after it started to draw
+    itself: the æ in one stroke, its dot, then the letters, from the æ outwards; complete by default. These are the
+    steps and the times of the file's own animation, in CSS, which Qt does not play.
+    """
+    stroke = _eased(seconds, 0.2, 1.3, 0.45, 0, 0.55, 1)
+    grown = _eased(seconds, 1.45, 0.4, 0.3, 1.6, 0.6, 1)
+    dash = ""
+    if stroke < 1:
+        dash = (f'stroke-opacity="{int(stroke > 0)}" stroke-dasharray="{_ASTRAEOS_STROKE:.2f} {_ASTRAEOS_STROKE:.2f}" '
+                f'stroke-dashoffset="{_ASTRAEOS_STROKE * (1 - stroke):.2f}"')
+    svg = re.sub(r"<style>.*?</style>", "", _asset("astraeos-logo.svg"))
+    svg = svg.replace(_FILE_ENCRE, encre).replace(_FILE_OR, dot).replace('class="t"', dash)
+    svg = re.sub(r'class="p" r="([\d.]+)"', lambda m: f'r="{float(m[1]) * grown:.2f}"', svg)
+    svg = re.sub(r'class="l l(\d)"', lambda m: 'fill-opacity="{:.2f}"'.format(
+        _eased(seconds, 1.7 + int(m[1]) / 10, 0.5, 0, 0, 0.58, 1)), svg)
+    renderer = QSvgRenderer(QByteArray(svg.encode("utf-8")))
+    renderer.setViewBox(ASTRAEOS_BOX)
+    renderer.render(painter, rect)
 
 
 APP_ICON_SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)

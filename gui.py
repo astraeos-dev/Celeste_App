@@ -334,12 +334,12 @@ class AstroApp(TonightSpace, SkySpace, TransientSpace, ConstellationSpace, Bodie
         lay.setContentsMargins(24, 24, 24, 16)
         lay.setSpacing(12)
 
-        # Header: the Astræos symbol, then the application's name
+        # Header: Céleste's symbol, then the application's name
         head = QHBoxLayout()
         head.setSpacing(12)
         mark = QLabel()
         mark.setPixmap(icons.symbol_pixmap(32, Config.ENCRE, Config.OR))
-        mark.setAccessibleName("Astræos")
+        mark.setAccessibleName("Céleste")
         head.addWidget(mark, alignment=Qt.AlignmentFlag.AlignTop)
         titles = QVBoxLayout()
         titles.setSpacing(0)

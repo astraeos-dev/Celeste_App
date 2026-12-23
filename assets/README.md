@@ -3,7 +3,7 @@
 ## Céleste's logo
 
 The C of Céleste, open like an orbit, and its dot, drawn for Céleste in the language of the Astræos design system
-(the letter in its ink, the dot in its gold, as on the logos of the other Astraeos projects) by
+(the letter in its ink, the dot in its gold, as on the logos of the other Astræos projects) by
 `scripts/make_logo.py`, which writes:
 
 | File | Use in Céleste |
@@ -13,6 +13,20 @@ The C of Céleste, open like an orbit, and its dot, drawn for Céleste in the la
 
 Rules of the design system: the dot stays `or` and in its place, never a shadow, outline, gradient or distortion;
 the symbol is at least 20 px high.
+
+## The Astræos logo
+
+The name Astræos, whose æ joins a "ə" and an "e", and its gold dot. It draws itself: the æ in one stroke, the dot, then
+the letters.
+
+| File | Use in Céleste |
+|---|---|
+| `astraeos-logo.svg` | Bottom of Settings › About (`AstraeosLogo` in `ui/common.py`): Qt does not play the animation of the file, `icons.draw_astraeos` draws its steps, in the `encre` and `or` colours of the active theme |
+| `astraeos-signature.svg` | README, above the family of projects: the same logo on a Nuit plate |
+
+Both files come from the website's repository, which draws them
+([`public/astraeos/`](https://github.com/astraeos-dev/Gaia/tree/main/public/astraeos)): copy them from there rather than
+change them here.
 
 ## Icons
 

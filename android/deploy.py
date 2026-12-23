@@ -12,7 +12,10 @@ after adding, to the configuration it writes:
 - the Internet permission, for the download of the JPL ephemeris at the first
   start;
 - the extensions of Céleste's data files (assets/, locales/, fonts/), which
-  buildozer leaves out by default.
+  buildozer leaves out by default;
+- the Android SDK kept as pyside-setup's script installed it: buildozer would
+  look for the latest build tools, release candidates included, and ask for them
+  under a name that does not exist (38.0.0rc2 for 38.0.0-rc2).
 
 CELESTE_ANDROID_REQUIREMENTS replaces the list of packages (the full app adds
 matplotlib, Pillow and tzdata: .github/workflows/android.yml).
@@ -47,7 +50,7 @@ def with_data_extensions(include_exts):
 
 
 def patch(buildozer_module):
-    """BuildozerConfig writes Céleste's packages and permission too."""
+    """BuildozerConfig writes Céleste's packages and permission too, and leaves the SDK as it is."""
     original = buildozer_module.BuildozerConfig.__init__
 
     def init(self, *args, **kwargs):
@@ -59,6 +62,7 @@ def patch(buildozer_module):
         self.set_value("app", "source.include_exts",
                        with_data_extensions(self.get_value("app", "source.include_exts", ignore_fail=True)),
                        raise_warning=False)
+        self.set_value("app", "android.skip_update", "True", raise_warning=False)
         self.update_config()
         print("[celeste] requirements:", requirements, "| permissions:", permissions, flush=True)
 

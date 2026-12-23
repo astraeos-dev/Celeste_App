@@ -8,6 +8,7 @@ for that tool the Qt modules qt.py loads.
 import ast
 import os
 import sys
+import types
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "android"))
@@ -51,6 +52,29 @@ def test_added_once():
     assert once[0].split(",").count("numpy") == 1
     assert deploy.extended(*once) == once
     assert deploy.extended(None, None)[1] == "android.permission.INTERNET"
+
+
+def test_the_configuration_buildozer_reads():
+    """Céleste's values are added to those the tool writes; the SDK is not updated (release candidates)."""
+    class Config:
+        def __init__(self):
+            self.values = {"requirements": "python3,shiboken6,PySide6", "source.include_exts": "py,qml"}
+
+        def get_value(self, _section, key, ignore_fail=False):
+            return self.values.get(key)
+
+        def set_value(self, _section, key, value, raise_warning=True):
+            self.values[key] = value
+
+        def update_config(self):
+            self.written = dict(self.values)
+
+    module = types.SimpleNamespace(BuildozerConfig=Config)
+    deploy.patch(module)
+    written = module.BuildozerConfig().written
+    assert "skyfield" in written["requirements"] and "json" in written["source.include_exts"]
+    assert written["android.permissions"] == "android.permission.INTERNET"
+    assert written["android.skip_update"] == "True"
 
 
 def test_the_start_is_told_to_the_system_log(monkeypatch, capsys):
